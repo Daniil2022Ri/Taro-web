@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✨ Твой таролог Валерия, Таро, Расклады, Ритуалы</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+     <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.css"
+    />
+</head>
+<body>
+
+  <!-- Фон -->
+  <div class="stars-bg" id="starsBg"></div>
+  <div class="moon-glow"></div>
+
+  <!-- Навигация -->
+  <nav>
+    <a href="#" class="logo">🔮 Твой таролог Валерия</a>
+    <ul class="nav-links">
+      <li><a href="#home">Главная</a></li>
+      <li><a href="#raskladi">Расклады</a></li>
+      <li><a href="#rituali">Ритуалы</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <h1>Твой таролог Валерия</h1>
+    <p class="subtitle">Откройте завесу тайн через Таро и древние ритуалы</p>
+    <div class="hero-divider"></div>
+
+    <!-- Карта дня -->
+    <div class="card-of-day">
+      <div class="card-spoiler" id="cardSpoiler" onclick="toggleSpoiler()">
+        <div class="spoiler-header">
+          <span class="spoiler-title">🌙 Карта дня</span>
+          <span class="spoiler-icon" id="spoilerIcon">▼</span>
+        </div>
+        <div class="spoiler-content" id="spoilerContent">
+          <div class="tarot-card-display">
+            <img src="/img/day_card/" 
+                 alt="Карта дня" class="tarot-card-img" id="cardImage">
+            <h3 class="card-name" id="cardName">Шут</h3>
+            <p class="card-meaning" id="cardMeaning">
+              Новое начало, спонтанность, свобода духа. Сегодня откройтесь новым возможностям и не бойтесь рисковать.
+            </p>
+            <p class="card-advice" id="cardAdvice">
+              Совет дня: Доверьтесь своей интуиции и сделайте шаг в неизвестность — Вселенная поддержит вас.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Расклады -->
+  <section id="raskladi">
+    <h2 class="section-title fade-in">🔮 Расклады Таро</h2>
+    <p class="section-subtitle fade-in">Выберите расклад, который поможет найти ответы</p>
+    <div class = "modal_search_rasclad">
+      <span class="order-modal__search-icon">Поиск расклада...🔍</span>
+      <input
+        type="text"
+        id="orderSearch"
+        class="order-modal__input"
+        placeholder="Поиск по названию..."
+        autocomplete="off"
+      />
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="services-grid">
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Свободный расклад 5 любых ваших вопросов</h3>
+        <p class="service-desc">Свободный расклад на любые сферы вашей жизни</p>
+        <a href="/img/rasclad/SvobodnityRasklad.jpg" data-fancybox data-caption="Свободный расклад 5 вопросов"><img src="/img/rasclad/SvobodnityRasklad.jpg" alt="Single image" class="tarot-card-img"/></a>
+        <p class="service-price">2000 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Свободный расклад 5 любых ваших вопросов')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад "Кризис в отношениях"</h3>
+        <p class="service-desc">Его чувства и мысли, есть ли у него соперница, его решения и совет высших сил в данном раскладе.</p>
+        <a href="/img/rasclad/relationship_crisis.jpg" data-fancybox data-caption="Кризис в отношениях"><img src="/img/rasclad/relationship_crisis.jpg" alt="Single image" class="tarot-card-img" /></a>
+        <p class="service-price">2000 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад Кризис в отношениях')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад "Насквозь"</h3>
+        <p class="service-desc">Обширный расклад "Насквозь" с ответом на 15 вопросов.</p>
+        <a href="/img/rasclad/Насквозь.jpg" data-fancybox data-caption="Насквозь"><img src="/img/rasclad/Насквозь.jpg" alt="Single image" class="tarot-card-img"/></a>
+        <p class="service-price">2500 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад Насквозь')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад "Карьера и финансы"</h3>
+        <p class="service-desc">Расклад для получения ясности и направления в вопросах карьеры и финансовой ситуации.</p>
+        <a href="/img/rasclad/Карьера_и_финансы.jpg" data-fancybox data-caption="Карьера и финансы"><img src="/img/rasclad/Карьера_и_финансы.jpg" alt="Карьера и финансы" class="tarot-card-img"></a>
+        <p class="service-price">2200 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад Карьера и финансы')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад "Не могу забыть его"</h3>
+        <p class="service-desc">Расклад для получения ясности и направления в вопросах любовных отношений.</p>
+        <a href="/img/rasclad/Не_могу_забыть_его.jpg" data-fancybox data-caption="Не могу забыть его"><img src="/img/rasclad/Не_могу_забыть_его.jpg" alt="Не могу забыть его" class="tarot-card-img"></a>
+        <p class="service-price">2000 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад Не могу забыть его')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад "Если я уйду"</h3>
+        <p class="service-desc">Расклад для получения ясности и направления в вопросах отношений и выбора пути.</p>
+        <a href="/img/rasclad/Если_я_уйду.jpg" data-fancybox data-caption="Если я уйду"><img src="/img/rasclad/Если_я_уйду.jpg" alt="Если я уйду" class="tarot-card-img"></a>
+        <p class="service-price">2000 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад Если я уйду')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад ""</h3>
+        <p class="service-desc">Краткое описание расклада.</p>
+        <a href="/img/rasclad/.jpg" data-fancybox data-caption="Назване картинки"><img src="/img/rasclad/.jpg" alt="Название картинки" class="tarot-card-img"></a>
+        <p class="service-price">2200 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад ')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад ""</h3>
+        <p class="service-desc">Краткое описание расклада.</p>
+        <a href="/img/rasclad/.jpg" data-fancybox data-caption="Назване картинки"><img src="/img/rasclad/.jpg" alt="Название картинки" class="tarot-card-img"></a>
+        <p class="service-price">2200 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад ')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад ""</h3>
+        <p class="service-desc">Краткое описание расклада.</p>
+        <a href="/img/rasclad/.jpg" data-fancybox data-caption="Назване картинки"><img src="/img/rasclad/.jpg" alt="Название картинки" class="tarot-card-img"></a>
+        <p class="service-price">2200 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад ')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">⚛</span>
+        <h3 class="service-name">Расклад ""</h3>
+        <p class="service-desc">Краткое описание расклада.</p>
+        <a href="/img/rasclad/.jpg" data-fancybox data-caption="Назване картинки"><img src="/img/rasclad/.jpg" alt="Название картинки" class="tarot-card-img"></a>
+        <p class="service-price">2200 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Расклад ')">Заказать</button>
+        <span class="service-icon">⚛</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Ритуалы -->
+  <section id="rituali">
+    <h2 class="section-title fade-in">🕯️ Ритуалы</h2>
+    <p class="section-subtitle fade-in">Древние практики для гармонии и исполнения желаний</p>
+    <div class="section-divider"></div>
+
+    <div class="services-grid">
+      <div class="service-card fade-in">
+        <span class="service-icon">💰</span>
+        <h3 class="service-name">Ритуал на привлечение денег</h3>
+        <p class="service-desc">Откройте денежный канал, уберите блоки и привлеките финансовый поток.</p>
+        <p class="service-price">1 500 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Ритуал на привлечение денег')">Заказать</button>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">❤️</span>
+        <h3 class="service-name">Ритуал на любовь</h3>
+        <p class="service-desc">Привлечение второй половинки, усиление чувств, гармонизация отношений.</p>
+        <p class="service-price">2 000 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Ритуал на любовь')">Заказать</button>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">🛡️</span>
+        <h3 class="service-name">Очищение от негатива</h3>
+        <p class="service-desc">Снятие порчи, сглаза, энергетической грязи. Восстановление защитного поля.</p>
+        <p class="service-price">1 800 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Очищение от негатива')">Заказать</button>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">🍀</span>
+        <h3 class="service-name">Ритуал на удачу</h3>
+        <p class="service-desc">Усиление удачи во всех сферах жизни. Помогает в делах, экзаменах, сделках.</p>
+        <p class="service-price">1 200 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Ритуал на удачу')">Заказать</button>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">🌿</span>
+        <h3 class="service-name">Ритуал на здоровье</h3>
+        <p class="service-desc">Укрепление энергетики, восстановление сил, защита от болезней.</p>
+        <p class="service-price">1 500 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Ритуал на здоровье')">Заказать</button>
+      </div>
+
+      <div class="service-card fade-in">
+        <span class="service-icon">🔮</span>
+        <h3 class="service-name">Индивидуальный ритуал</h3>
+        <p class="service-desc">Ритуал под вашу личную ситуацию. Любая цель и запрос.</p>
+        <p class="service-price">от 2 500 ₽</p>
+        <button class="service-btn" onclick="openTelegram('Индивидуальный ритуал')">Заказать</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Футер -->
+  <footer id="contact">
+    <p class="footer-text">✨ Тайна Звёзд — ваш проводник в мир эзотерики</p>
+    <p class="footer-text">Все права защищены. Использование материалов только с разрешения.</p>
+    <div class="footer-links">
+      <a href="#" onclick="openTelegram('Консультация')">Telegram</a>
+      <a href="#">Instagram</a>
+      <a href="#">WhatsApp</a>
+    </div>
+  </footer>
+
+<script src="scripts.js"></script>
+
+
+</body>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.umd.js"></script>
+    <script>
+      Fancybox.bind("[data-fancybox]", {
+        
+      });
+    </script>
+</html>
