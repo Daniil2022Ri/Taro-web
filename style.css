@@ -656,15 +656,9 @@ section {
   margin-bottom: 12px;
 }
 
-.service-price {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--soft-gold);
-  margin-bottom: 14px;
-}
-
 .service-btn {
   margin-top: auto;
+  margin-bottom: 0;
   min-height: 46px;
   width: 100%;
   max-width: 260px;
