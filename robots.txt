@@ -1,0 +1,8 @@
+# robots.txt
+# ВАЖНО: после подключения домена замените vash-domen.ru на свой.
+
+User-agent: *
+Allow: /
+Disallow: /tools/
+
+Sitemap: https://vash-domen.ru/sitemap.xml

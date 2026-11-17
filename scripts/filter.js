@@ -1,116 +1,155 @@
-document.addEventListener('DOMContentLoaded', () => {
+/* ==========================================================================
+   filter.js — сворачиваемые секции «Расклады» и «Ритуалы»,
+   поиск по названию/описанию и фильтры по категориям.
+   ========================================================================== */
 
-  const raskladiToggle = document.getElementById('raskladiToggle');
-  const raskladiPanel  = document.getElementById('raskladiPanel');
-  const raskladiSearch = document.getElementById('orderSearch');
-  const raskladiBtns   = document.querySelectorAll('.filter-btn[data-category]');
-  const raskladiCards  = document.querySelectorAll('#servicesGrid .service-card');
+(function () {
+  'use strict';
 
-  let raskladiCategory = 'all';
-  let raskladiQuery    = '';
+  /**
+   * Универсальная связка «заголовок — панель».
+   * Заголовок получает role=button/tabindex/aria-expanded и работает с клавиатуры.
+   */
+  function initCollapsible(config) {
+    var toggle = document.getElementById(config.toggleId);
+    var panel = document.getElementById(config.panelId);
+    var search = document.getElementById(config.searchId);
+    if (!toggle || !panel) return;
 
- 
-  if (raskladiToggle) {
-    raskladiToggle.addEventListener('click', () => {
-      raskladiToggle.classList.toggle('is-open');
-      raskladiPanel.classList.toggle('is-open');
-      if (raskladiPanel.classList.contains('is-open') && raskladiSearch) {
-        setTimeout(() => raskladiSearch.focus(), 350);
+    toggle.setAttribute('role', 'button');
+    toggle.setAttribute('tabindex', '0');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', config.panelId);
+
+    function setOpen(open) {
+      toggle.classList.toggle('is-open', open);
+      panel.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open && search) {
+        setTimeout(function () { search.focus(); }, 350);
+      }
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!panel.classList.contains('is-open'));
+    });
+
+    toggle.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        setOpen(!panel.classList.contains('is-open'));
       }
     });
   }
 
-  
-  function filterRaskladi() {
-    const q = raskladiQuery.toLowerCase().trim();
-    raskladiCards.forEach(card => {
-      const cat  = card.dataset.category || 'all';
-      const name = card.querySelector('.service-name')?.textContent.toLowerCase() || '';
-      const desc = card.querySelector('.service-desc')?.textContent.toLowerCase() || '';
-      const matchCat   = raskladiCategory === 'all' || cat === raskladiCategory;
-      const matchQuery = !q || name.includes(q) || desc.includes(q);
-      card.classList.toggle('hidden', !(matchCat && matchQuery));
+  /**
+   * Поиск + фильтр по категориям.
+   * Карточки с категорией «all» (общие расклады) остаются видимыми
+   * при любом выбранном фильтре — раньше они из выдачи пропадали.
+   */
+  function initFilter(config) {
+    var grid = document.getElementById(config.gridId);
+    var search = document.getElementById(config.searchId);
+    if (!grid) return;
+
+    var cards = grid.querySelectorAll('.service-card');
+    var buttons = document.querySelectorAll(config.buttonSelector);
+    var category = 'all';
+    var query = '';
+
+    function cardCategory(card) {
+      return card.dataset[config.dataKey] || 'all';
+    }
+
+    function apply() {
+      var q = query.toLowerCase().trim();
+
+      cards.forEach(function (card) {
+        var cat = cardCategory(card);
+        var nameEl = card.querySelector('.service-name');
+        var descEl = card.querySelector('.service-desc');
+        var name = nameEl ? nameEl.textContent.toLowerCase() : '';
+        var desc = descEl ? descEl.textContent.toLowerCase() : '';
+
+        var matchCategory = category === 'all' || cat === category || cat === 'all';
+        var matchQuery = !q || name.indexOf(q) !== -1 || desc.indexOf(q) !== -1;
+
+        card.classList.toggle('hidden', !(matchCategory && matchQuery));
+      });
+    }
+
+    if (search) {
+      search.addEventListener('input', function (event) {
+        query = event.target.value;
+        apply();
+      });
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var next = button.dataset[config.categoryKey];
+        var isActive = button.classList.contains('active');
+
+        buttons.forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+
+        if (isActive && next !== 'all') {
+          category = 'all';
+          var allButton = document.querySelector(config.buttonSelector + '[data-' +
+            config.categoryAttr + '="all"]');
+          if (allButton) {
+            allButton.classList.add('active');
+            allButton.setAttribute('aria-pressed', 'true');
+          }
+        } else {
+          category = next;
+          button.classList.add('active');
+          button.setAttribute('aria-pressed', 'true');
+        }
+
+        apply();
+      });
+    });
+
+    apply();
+  }
+
+  function init() {
+    initCollapsible({
+      toggleId: 'raskladiToggle',
+      panelId: 'raskladiPanel',
+      searchId: 'orderSearch'
+    });
+    initCollapsible({
+      toggleId: 'ritualiToggle',
+      panelId: 'ritualiPanel',
+      searchId: 'ritualiSearch'
+    });
+
+    initFilter({
+      gridId: 'servicesGrid',
+      searchId: 'orderSearch',
+      buttonSelector: '.filter-btn[data-category]',
+      categoryAttr: 'category',
+      categoryKey: 'category',
+      dataKey: 'category'
+    });
+
+    initFilter({
+      gridId: 'ritualiGrid',
+      searchId: 'ritualiSearch',
+      buttonSelector: '.filter-btn[data-ritual-category]',
+      categoryAttr: 'ritual-category',
+      categoryKey: 'ritualCategory',
+      dataKey: 'ritualCategory'
     });
   }
 
-  if (raskladiSearch) {
-    raskladiSearch.addEventListener('input', e => {
-      raskladiQuery = e.target.value;
-      filterRaskladi();
-    });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
-
-  raskladiBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.category;
-      const isActive = btn.classList.contains('active');
-      raskladiBtns.forEach(b => b.classList.remove('active'));
-      if (isActive && cat !== 'all') {
-        raskladiCategory = 'all';
-        document.querySelector('.filter-btn[data-category="all"]').classList.add('active');
-      } else {
-        raskladiCategory = cat;
-        btn.classList.add('active');
-      }
-      filterRaskladi();
-    });
-  });
-
-
- 
-  const ritualiToggle = document.getElementById('ritualiToggle');
-  const ritualiPanel  = document.getElementById('ritualiPanel');
-  const ritualiSearch = document.getElementById('ritualiSearch');
-  const ritualiBtns   = document.querySelectorAll('.filter-btn[data-ritual-category]');
-  const ritualiCards  = document.querySelectorAll('#ritualiGrid .service-card');
-
-  let ritualiCategory = 'all';
-  let ritualiQuery    = '';
-
-  
-  if (ritualiToggle) {
-    ritualiToggle.addEventListener('click', () => {
-      ritualiToggle.classList.toggle('is-open');
-      ritualiPanel.classList.toggle('is-open');
-      if (ritualiPanel.classList.contains('is-open') && ritualiSearch) {
-        setTimeout(() => ritualiSearch.focus(), 350);
-      }
-    });
-  }
-
- 
-  function filterRituali() {
-    const q = ritualiQuery.toLowerCase().trim();
-    ritualiCards.forEach(card => {
-      const cat  = card.dataset.ritualCategory || 'all';
-      const name = card.querySelector('.service-name')?.textContent.toLowerCase() || '';
-      const desc = card.querySelector('.service-desc')?.textContent.toLowerCase() || '';
-      const matchCat   = ritualiCategory === 'all' || cat === ritualiCategory;
-      const matchQuery = !q || name.includes(q) || desc.includes(q);
-      card.classList.toggle('hidden', !(matchCat && matchQuery));
-    });
-  }
-
-  if (ritualiSearch) {
-    ritualiSearch.addEventListener('input', e => {
-      ritualiQuery = e.target.value;
-      filterRituali();
-    });
-  }
-
-  ritualiBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.ritualCategory;
-      const isActive = btn.classList.contains('active');
-      ritualiBtns.forEach(b => b.classList.remove('active'));
-      if (isActive && cat !== 'all') {
-        ritualiCategory = 'all';
-        document.querySelector('.filter-btn[data-ritual-category="all"]').classList.add('active');
-      } else {
-        ritualiCategory = cat;
-        btn.classList.add('active');
-      }
-      filterRituali();
-    });
-  });
-});
+})();

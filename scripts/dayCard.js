@@ -1,32 +1,64 @@
-function toggleSpoiler() {
-  const spoiler = document.getElementById('cardSpoiler');
-  const cardImage = document.getElementById('cardImage');
-  const cardImageLink = document.querySelector('.link-to-card');
-  const spoilerIcon = document.getElementById('spoilerIcon');
-  
+/* ==========================================================================
+   dayCard.js — «Карта дня»
+   Карта выбирается детерминированно по дате: в течение дня она не меняется,
+   даже если закрыть и снова открыть блок или перезагрузить страницу.
+   ========================================================================== */
 
-  spoiler.classList.toggle('open');
-  
+(function () {
+  'use strict';
 
-  if (spoiler.classList.contains('open')) {
-    spoilerIcon.style.transform = 'rotate(180deg)';
-    
-   
-    const randomNum = Math.floor(Math.random() * 36) + 1;
-    
-    const randomImagePath = `/img/day_card/Card_${randomNum}.jpg`;
-    
-   
-    cardImage.style.opacity = '0';
-    
+  var CARDS_COUNT = 36;
 
-    setTimeout(() => {
-      cardImage.src = randomImagePath;
-      cardImageLink.href = randomImagePath; 
-      cardImage.style.opacity = '1';
-    }, 150);
-    
-  } else {
-    spoilerIcon.style.transform = 'rotate(0deg)';
+  function dayNumber(date) {
+    var start = new Date(date.getFullYear(), 0, 0);
+    return Math.floor((date - start) / 86400000);
   }
-}
+
+  /** Стабильный номер карты дня: 1..CARDS_COUNT */
+  function getDailyCardNumber() {
+    var now = new Date();
+    var seed = dayNumber(now) + now.getFullYear() * 3;
+    // Простое перемешивание, чтобы карты не шли строго по порядку
+    var index = (seed * 7 + 13) % CARDS_COUNT;
+    return index + 1;
+  }
+
+  function cardPath(number) {
+    return '/img/day_card/Card_' + number + '.jpg';
+  }
+
+  function initCardOfDay() {
+    var spoiler = document.getElementById('cardSpoiler');
+    var toggle = document.getElementById('cardSpoilerToggle');
+    var image = document.getElementById('cardImage');
+    var link = document.getElementById('link-to-card');
+    if (!spoiler || !toggle || !image || !link) return;
+
+    var number = getDailyCardNumber();
+    var path = cardPath(number);
+
+    // Карта показывается сразу — без пустого src и битой картинки
+    image.src = path;
+    image.alt = 'Карта дня Таро — выпуск на ' + new Date().toLocaleDateString('ru-RU');
+    link.href = path;
+
+    // Заранее подгружаем большую версию для галереи
+    var preload = new Image();
+    preload.src = path;
+
+    function setOpen(open) {
+      spoiler.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!spoiler.classList.contains('open'));
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCardOfDay);
+  } else {
+    initCardOfDay();
+  }
+})();

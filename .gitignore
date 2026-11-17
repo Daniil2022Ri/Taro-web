@@ -1,0 +1,15 @@
+# Служебный мусор
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Редакторы
+.vscode/
+.idea/
+*.swp
+
+# Временные файлы и локальные скрипты
+*.log
+_tools/
+_shots/
+node_modules/
