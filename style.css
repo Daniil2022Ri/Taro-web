@@ -895,6 +895,22 @@ section {
   padding-top: 16px;
 }
 
+.reviews-panel[hidden] { display: none; }
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.reviews-grid .review-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
 /* Скриншоты отзывов: сохраняем пропорции и не обрезаем текст */
 .review-img,
 .tarot-card-img.review-img {

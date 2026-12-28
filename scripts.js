@@ -4,6 +4,8 @@
    - мобильное меню
    - появление блоков при скролле
    - переход в Telegram с готовым сообщением
+   - случайная карта дня
+   - случайный отзыв
    ========================================================================== */
 
 (function () {
@@ -20,7 +22,6 @@
     var container = document.getElementById('starsBg');
     if (!container) return;
 
-    // На мобильных и при reduced-motion анимация звёзд только мешает
     if (prefersReducedMotion) return;
 
     var isMobile = window.matchMedia('(max-width: 720px)').matches;
@@ -62,12 +63,10 @@
       setOpen(burger.getAttribute('aria-expanded') !== 'true');
     });
 
-    // Закрываем меню по клику на ссылку
     links.addEventListener('click', function (event) {
       if (event.target.closest('a')) setOpen(false);
     });
 
-    // Закрываем по Escape и при переходе на десктопную ширину
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') setOpen(false);
     });
@@ -98,7 +97,6 @@
 
     elements.forEach(function (el) { observer.observe(el); });
 
-    // другие скрипты (отзывы) добавляют карточки позже — отдаём observer наружу
     window.siteRevealObserver = observer;
   }
 
@@ -123,12 +121,160 @@
 
   window.openTelegram = openTelegram;
 
+  /* --------------------- Общая логика для картинок --------------------- */
+
+  function checkImage(url) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(true); };
+      img.onerror = function () { resolve(false); };
+      img.src = url;
+    });
+  }
+
+  /**
+   * Ищем существующие файлы по шаблону.
+   * @param {string} basePath — папка, например '/img/day_card/'
+   * @param {string} prefix   — префикс имени, например 'Card_' или ''
+   * @param {string} ext      — расширение, например '.jpg'
+   * @param {number} max      — максимум проверяемых номеров
+   * @param {boolean} stopOnGap — остановиться после двух пропусков подряд
+   */
+  async function findAvailableFiles(basePath, prefix, ext, max, stopOnGap) {
+    var available = [];
+
+    for (var i = 1; i <= max; i++) {
+      var url = basePath + prefix + i + ext;
+      var exists = await checkImage(url);
+
+      if (exists) {
+        available.push(url);
+      } else if (stopOnGap) {
+        var nextUrl = basePath + prefix + (i + 1) + ext;
+        var nextExists = await checkImage(nextUrl);
+        if (!nextExists) break;
+      }
+    }
+
+    return available;
+  }
+
+  function applyRandomFile(files, linkId, imgId, fallback) {
+    var url = files.length
+      ? files[Math.floor(Math.random() * files.length)]
+      : fallback;
+
+    if (!url) return;
+
+    var link = document.getElementById(linkId);
+    var img = document.getElementById(imgId);
+
+    if (link) link.setAttribute('href', url);
+    if (img) img.setAttribute('src', url);
+  }
+
+  /* --------------------------- Карта дня ------------------------------- */
+
+  async function initDayCard() {
+    var cards = await findAvailableFiles('/img/day_card/', 'Card_', '.jpg', 68, false);
+    applyRandomFile(cards, 'link-to-card', 'cardImage', '/img/day_card/Card_1.jpg');
+  }
+
+  /* ----------------------------- Отзывы -------------------------------- */
+
+ var reviewsCache = null;
+
+  async function loadReviews() {
+    if (reviewsCache) return reviewsCache;
+    reviewsCache = await findAvailableFiles('/img/reviews/', '', '.jpg', 84);
+    return reviewsCache;
+  }
+
+  async function initRandomReview() {
+    var reviews = await loadReviews();
+    applyRandomFile(reviews, 'reviewLink', 'reviewImage', '/img/reviews/1.jpg');
+  }
+
+  async function initReviewsPanel() {
+    var btn = document.getElementById('reviewsToggleBtn');
+    if (!btn) return;
+
+    var panelId = btn.getAttribute('aria-controls') || 'reviewsPanel';
+    var panel = document.getElementById(panelId);
+
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = panelId;
+      panel.className = 'reviews-panel';
+      panel.hidden = true;
+      btn.parentNode.insertAdjacentElement('afterend', panel);
+    }
+
+    var built = false;
+
+    function buildPanel(reviews) {
+      if (built) return;
+      built = true;
+
+      panel.innerHTML = '';
+      var grid = document.createElement('div');
+      grid.className = 'reviews-grid';
+
+      reviews.forEach(function (url, idx) {
+        var a = document.createElement('a');
+        a.href = url;
+        a.className = 'review-link';
+        a.setAttribute('data-fancybox', 'reviews-all');
+        a.setAttribute('data-caption', 'Отзыв клиента #' + (idx + 1));
+
+        var img = document.createElement('img');
+        img.src = url;
+        img.alt = 'Отзыв клиента о раскладе Таро';
+        img.className = 'review-img';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.width = 960;
+        img.height = 1280;
+
+        a.appendChild(img);
+        grid.appendChild(a);
+      });
+
+      panel.appendChild(grid);
+    }
+
+    btn.addEventListener('click', async function () {
+      var isOpen = btn.getAttribute('aria-expanded') === 'true';
+
+      if (isOpen) {
+        btn.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+        return;
+      }
+
+      btn.setAttribute('aria-expanded', 'true');
+
+      if (!built) {
+        btn.disabled = true;
+        var reviews = await loadReviews();
+        buildPanel(reviews);
+        btn.disabled = false;
+      }
+
+      panel.hidden = false;
+    });
+  }
+
+
   /* ------------------------------ Запуск ------------------------------- */
 
   function init() {
     createStars();
     initNav();
     initReveal();
+    initDayCard();
+    initRandomReview();
+    initReviewsPanel();
   }
 
   if (document.readyState === 'loading') {
