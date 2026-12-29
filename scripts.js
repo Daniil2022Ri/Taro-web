@@ -381,11 +381,80 @@
     start();
   }
 
+  /* ------------------- Защита картинок и от скриншотов ------------------ */
+
+  function initProtect() {
+    if (document.body.classList.contains('no-protect')) return;
+
+    // Планшет/телефон: длинный тап по картинке не открывает «Сохранить»
+    document.addEventListener('contextmenu', function (event) {
+      event.preventDefault();
+    });
+
+    // Перетаскивание картинок в другую вкладку/на рабочий стол
+    document.addEventListener('dragstart', function (event) {
+      event.preventDefault();
+    });
+
+    // Выделение картинок
+    document.addEventListener('selectstart', function (event) {
+      if (event.target && event.target.closest && event.target.closest('img')) {
+        event.preventDefault();
+      }
+    });
+
+    // Окно-заглушка на время «снимка»
+    var overlay = document.createElement('div');
+    overlay.className = 'screen-guard__overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = '<div class="screen-guard__box"><span class="screen-guard__icon">🔒</span>' +
+      '<p>Скриншоты и сохранение изображений запрещены</p></div>';
+    document.body.appendChild(overlay);
+
+    var guardTimer = 0;
+    function guard() {
+      document.body.classList.add('screen-guard');
+      clearTimeout(guardTimer);
+      guardTimer = setTimeout(function () {
+        document.body.classList.remove('screen-guard');
+      }, 2500);
+    }
+
+    document.addEventListener('keydown', function (event) {
+      var key = (event.key || '').toLowerCase();
+      var mod = event.ctrlKey || event.metaKey;
+
+      if (event.key === 'PrintScreen') {
+        guard();
+      }
+
+      // Сохранить страницу / картинку, печать, исходный код, инструменты разработчика
+      if (mod && !event.shiftKey && ['s', 'p', 'u'].indexOf(key) !== -1) {
+        event.preventDefault();
+        guard();
+      }
+      if (mod && event.shiftKey && ['s', 'i', 'j', 'c'].indexOf(key) !== -1) {
+        event.preventDefault();
+        guard();
+      }
+      if (event.key === 'F12') {
+        event.preventDefault();
+        guard();
+      }
+    });
+
+    // Возврат фокуса после PrintScreen: macOS/Windows иногда отдают клавишу только на keyup
+    document.addEventListener('keyup', function (event) {
+      if (event.key === 'PrintScreen') guard();
+    });
+  }
+
   /* ------------------------------ Запуск ------------------------------- */
 
   function init() {
     createStars();
     createSnow();
+    initProtect();
     initNav();
     initReveal();
     initDayCard();

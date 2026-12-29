@@ -1474,3 +1474,79 @@ section {
 .legal-back a {
   text-decoration: none;
 }
+
+/* ==========================================================================
+   Защита изображений: без «Сохранить картинку», выделения и перетаскивания
+   ========================================================================== */
+
+img,
+picture,
+canvas,
+.fancybox__container img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img {
+  pointer-events: none;
+}
+
+/* Окно-заглушка при попытке снять скриншот или сохранить страницу */
+.screen-guard__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147480000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #12071f;
+  background-image: linear-gradient(135deg, #0f0518 0%, #1a0b2e 40%, #2d1b4e 100%);
+  color: var(--star-white, #f5f0e8);
+  text-align: center;
+  visibility: visible;
+}
+
+body.screen-guard .screen-guard__overlay {
+  display: flex;
+}
+
+body.screen-guard > :not(.screen-guard__overlay) {
+  visibility: hidden;
+}
+
+.screen-guard__box {
+  max-width: 420px;
+  padding: 28px 24px;
+  border: 1px solid var(--line-gold, rgba(212, 175, 55, 0.35));
+  border-radius: 18px;
+  background: rgba(26, 11, 46, 0.85);
+}
+
+.screen-guard__icon {
+  display: block;
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+}
+
+.screen-guard__box p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+/* Печать страницы (Ctrl+P) — пустой лист вместо контента */
+@media print {
+  body > * {
+    display: none !important;
+  }
+
+  body::after {
+    content: 'Скриншоты и печать материалов сайта запрещены';
+    display: block;
+    font-size: 20px;
+    color: #000;
+  }
+}
