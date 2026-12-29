@@ -9,7 +9,7 @@
   'use strict';
 
   var REVIEWS_COUNT = 36;
-  var reviewsPath = function (i) { return '/img/reviews/' + i + '.jpg'; };
+  var reviewsPath = function (i) { return 'img/reviews/' + i + '.jpg'; };
 
   function randomReviewNumber() {
     return Math.floor(Math.random() * REVIEWS_COUNT) + 1;

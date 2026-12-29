@@ -134,7 +134,7 @@
 
   /**
    * Ищем существующие файлы по шаблону.
-   * @param {string} basePath — папка, например '/img/day_card/'
+   * @param {string} basePath — папка, например 'img/day_card/'
    * @param {string} prefix   — префикс имени, например 'Card_' или ''
    * @param {string} ext      — расширение, например '.jpg'
    * @param {number} max      — максимум проверяемых номеров
@@ -176,8 +176,8 @@
   /* --------------------------- Карта дня ------------------------------- */
 
   async function initDayCard() {
-    var cards = await findAvailableFiles('/img/day_card/', 'Card_', '.jpg', 68, false);
-    applyRandomFile(cards, 'link-to-card', 'cardImage', '/img/day_card/Card_1.jpg');
+    var cards = await findAvailableFiles('img/day_card/', 'Card_', '.jpg', 68, false);
+    applyRandomFile(cards, 'link-to-card', 'cardImage', 'img/day_card/Card_1.jpg');
   }
 
   /* ----------------------------- Отзывы -------------------------------- */
@@ -186,13 +186,13 @@
 
   async function loadReviews() {
     if (reviewsCache) return reviewsCache;
-    reviewsCache = await findAvailableFiles('/img/reviews/', '', '.jpg', 84);
+    reviewsCache = await findAvailableFiles('img/reviews/', '', '.jpg', 84);
     return reviewsCache;
   }
 
   async function initRandomReview() {
     var reviews = await loadReviews();
-    applyRandomFile(reviews, 'reviewLink', 'reviewImage', '/img/reviews/1.jpg');
+    applyRandomFile(reviews, 'reviewLink', 'reviewImage', 'img/reviews/1.jpg');
   }
 
   async function initReviewsPanel() {

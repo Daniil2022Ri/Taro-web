@@ -24,7 +24,7 @@
   }
 
   function cardPath(number) {
-    return '/img/day_card/Card_' + number + '.jpg';
+    return 'img/day_card/Card_' + number + '.jpg';
   }
 
   function initCardOfDay() {
