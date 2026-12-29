@@ -266,10 +266,126 @@
   }
 
 
+  /* ------------------------- Новогодний снегопад ------------------------ */
+
+  function createSnow() {
+    var canvas = document.getElementById('snowBg');
+    if (!canvas || prefersReducedMotion) return;
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 0;
+    var h = 0;
+    var flakes = [];
+    var rafId = 0;
+    var last = 0;
+
+    // мягкий спрайт снежинки
+    var sprite = document.createElement('canvas');
+    var S = 64;
+    sprite.width = sprite.height = S;
+    var sc = sprite.getContext('2d');
+    var grad = sc.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.85)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    sc.fillStyle = grad;
+    sc.beginPath();
+    sc.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2);
+    sc.fill();
+
+    function newFlake(initial) {
+      var depth = Math.random();
+      return {
+        x: Math.random() * w,
+        y: initial ? Math.random() * h : -10,
+        r: 0.9 + depth * 2.4,
+        vy: 14 + depth * 46,
+        drift: 10 + Math.random() * 26,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.4 + Math.random() * 0.9,
+        alpha: 0.35 + depth * 0.55
+      };
+    }
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var target = Math.round((w * h) / 16000);
+      target = Math.max(40, Math.min(140, target));
+      while (flakes.length < target) flakes.push(newFlake(true));
+      if (flakes.length > target) flakes.length = target;
+    }
+
+    function frame(now) {
+      var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+      var wind = Math.sin(now / 4200) * 12;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.phase += f.freq * dt;
+        f.y += f.vy * dt;
+        f.x += (Math.sin(f.phase) * f.drift + wind) * dt;
+
+        if (f.y - f.r > h) {
+          f.y = -f.r * 2;
+          f.x = Math.random() * w;
+        }
+        if (f.x < -20) f.x = w + 10;
+        else if (f.x > w + 20) f.x = -10;
+
+        var size = f.r * 5;
+        ctx.globalAlpha = f.alpha;
+        ctx.drawImage(sprite, f.x - size / 2, f.y - size / 2, size, size);
+      }
+
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (!rafId) {
+        last = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    function stop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    var resizeTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 150);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    resize();
+    start();
+  }
+
   /* ------------------------------ Запуск ------------------------------- */
 
   function init() {
     createStars();
+    createSnow();
     initNav();
     initReveal();
     initDayCard();
