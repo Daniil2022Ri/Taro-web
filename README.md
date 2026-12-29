@@ -108,11 +108,9 @@ python tools/check_site.py
 
 ### 2. Ошибки в логике
 
-* **Общие расклады исчезали при фильтре.** Карточки с `data-category="all"`
-  («Свободный расклад», «Насквозь», «Объёмный на 6 месяцев», «Перспектива
-  полугодия») пропадали при выборе «Любовь»/«Отношения»/«Финансы». Теперь они
-  считаются универсальными и видны в любой категории
-  ([scripts/filter.js](scripts/filter.js)).
+* **Общие расклады исчезали при фильтре.** Теперь у каждой карточки есть
+  явный код категории (`general` и т.д.), а фильтр понимает несколько кодов
+  через пробел ([scripts/filter.js](scripts/filter.js)).
 * **Фотогалерея открывалась сама при переходе на `#reviews`.** Группа Fancybox
   называлась `reviews` — совпадала с `id` секции. Переименована в
   `reviews-gallery`.
@@ -493,10 +491,13 @@ grep -rl "vash-domen.ru" . | xargs sed -i 's/vash-domen\.ru/moy-domen.ru/g'
 </div>
 ```
 
-* `data-category`: `love` | `relationship` | `finance` | `all`
-  (`all` = общий расклад, виден при любом фильтре).
+* `data-category` (можно несколько через пробел, например `yearly finance`):
+  `love` | `relationship` | `finance` | `career` | `yearly` | `general`.
+  Кнопки фильтров лежат в `.filter-container` перед `#servicesGrid` — если
+  добавили новый код категории, добавьте туда и кнопку с ним.
 * Для ритуалов — секция `#rituali`, `#ritualiGrid` и `data-ritual-category`:
-  `love` | `protection` | `finance`.
+  `love` | `relationship` | `protection` | `finance` | `impact`
+  (кнопки — в `.filter-container` перед `#ritualiGrid`).
 * Новую картинку положите в `img/rasclad/` и прогоните
   `python tools/optimize_images.py`.
 

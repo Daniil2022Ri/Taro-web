@@ -71,7 +71,8 @@
         var name = nameEl ? nameEl.textContent.toLowerCase() : '';
         var desc = descEl ? descEl.textContent.toLowerCase() : '';
 
-        var matchCategory = category === 'all' || cat === category || cat === 'all';
+        var matchCategory = category === 'all' ||
+          (' ' + cat + ' ').indexOf(' ' + category + ' ') !== -1;
         var matchQuery = !q || name.indexOf(q) !== -1 || desc.indexOf(q) !== -1;
 
         card.classList.toggle('hidden', !(matchCategory && matchQuery));

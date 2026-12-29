@@ -740,7 +740,7 @@ section {
 .raskladi-panel.is-open,
 .rituali-panel.is-open,
 .reviews-panel.is-open {
-  max-height: 20000px;
+  max-height: 100000px;
   opacity: 1;
   visibility: visible;
   margin-bottom: 24px;
